@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Generating Reports for Decision Making Tracker</title>
+<title>Active Server Page Development Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -15,22 +15,22 @@
     --ink-soft:#69625a;
     --line:#d8cdb9;
     --card:#fbf8f1;
-    --accent:#2f6690;
+    --accent:#1f7a8c;
     --read:#8a7d68;
     --quiz:#b07d1e;
     --disc:#3b6ea5;
     --setup:#6b5b95;
-    --lab:#2f6690;
+    --lab:#1f7a8c;
     --exam:#9a3b2e;
     --proj:#5b54c4;
     --note:#9c9080;
-    --done-bg:#e8f0f4;
+    --done-bg:#e6f2f4;
     --overdue:#b03a4d;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
     background:
-      radial-gradient(circle at 10% 6%, rgba(47,102,144,.06), transparent 42%),
+      radial-gradient(circle at 10% 6%, rgba(31,122,140,.06), transparent 42%),
       radial-gradient(circle at 90% 94%, rgba(176,125,30,.05), transparent 44%),
       var(--paper);
     color:var(--ink);
@@ -62,14 +62,14 @@
   .count{text-align:right;color:var(--ink-soft);font-size:.88rem;line-height:1.4}
   .count b{color:var(--ink);font-size:1.05rem}
   .bar{height:9px;background:var(--paper-2);border-radius:99px;overflow:hidden;margin:14px 0 4px;border:1px solid var(--line)}
-  .bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#4a86b8);border-radius:99px;transition:width .5s cubic-bezier(.22,1,.36,1);width:0}
+  .bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#43b3c2);border-radius:99px;transition:width .5s cubic-bezier(.22,1,.36,1);width:0}
 
   .next{
     margin-top:16px;padding:12px 14px;border-radius:11px;
-    background:linear-gradient(180deg,#eef4f8,#e6eff5);
-    border:1px solid #cfe0ea;display:flex;align-items:center;gap:11px;
+    background:linear-gradient(180deg,#e9f3f5,#e1eff2);
+    border:1px solid #cbe2e6;display:flex;align-items:center;gap:11px;
   }
-  .next .dot{width:9px;height:9px;border-radius:99px;background:var(--accent);flex:0 0 auto;box-shadow:0 0 0 4px rgba(47,102,144,.14)}
+  .next .dot{width:9px;height:9px;border-radius:99px;background:var(--accent);flex:0 0 auto;box-shadow:0 0 0 4px rgba(31,122,140,.16)}
   .next .txt{font-size:.88rem}
   .next .txt b{color:var(--accent)}
 
@@ -83,9 +83,11 @@
   .wk-no{font-family:'Fraunces',serif;font-size:1.12rem;font-weight:600}
   .wk-topic{font-size:.82rem;color:var(--ink-soft);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .wk-due{font-size:.76rem;color:var(--ink-soft);margin-left:auto;letter-spacing:.02em;flex:0 0 auto}
-  .wk-prog{font-size:.74rem;color:var(--ink-soft);font-weight:600;flex:0 0 auto}
+  .wk-prog{font-size:.74rem;color:var(--ink-soft);font-weight:600;flex:0 0 auto;margin-left:auto}
+  .wk-prog + .wk-due{margin-left:10px}
   .now-tag{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#fff;background:var(--accent);padding:3px 8px;border-radius:99px;flex:0 0 auto}
   .week.current .week-head{border-color:var(--accent)}
+  .week.nolab .week-head{border-style:dashed}
 
   .item{
     display:flex;align-items:flex-start;gap:13px;
@@ -109,7 +111,7 @@
   .pts{padding-left:8px;border-left:1px solid var(--line)}
   .overdue{color:var(--overdue);font-weight:700;letter-spacing:.04em;font-size:.68rem}
 
-  .item.done{background:var(--done-bg);border-color:#c6dae6}
+  .item.done{background:var(--done-bg);border-color:#c4dfe4}
   .item.done .box{background:var(--c)}
   .item.done .box svg{opacity:1;transform:scale(1)}
   .item.done .ttl{text-decoration:line-through;color:var(--ink-soft)}
@@ -137,8 +139,8 @@
 <div class="wrap">
   <header>
     <div class="eyebrow">Stark State College &middot; Fall 2026</div>
-    <h1>Generating Reports for Decision Making <em>tracker</em></h1>
-    <p class="sub">Generating Reports for Decision Making &middot; Prof. Yaeger. Everything due 11:59pm Tuesday. Tap anything to check it off &mdash; progress saves automatically.</p>
+    <h1>Active Server Page Development <em>tracker</em></h1>
+    <p class="sub">Active Server Page Development &middot; Prof. Morosko. Labs due <b>7:00am Tuesdays</b>; final project due Thu, Dec 10. Tap anything to check it off &mdash; progress saves automatically.</p>
   </header>
 
   <div class="summary">
@@ -159,80 +161,78 @@
   </footer>
 </div>
 
+<script src="/sync.js"></script>
 <script>
 const TYPE = {
-  quiz:       {label:"Quiz",    c:"var(--quiz)",  sw:"#b07d1e"},
-  discussion: {label:"Discuss", c:"var(--disc)",  sw:"#3b6ea5"},
-  setup:      {label:"Setup",   c:"var(--setup)", sw:"#6b5b95"},
-  lab:        {label:"Lab",     c:"var(--lab)",   sw:"#2f6690"},
-  exam:       {label:"Exam",    c:"var(--exam)",  sw:"#9a3b2e"},
-  project:    {label:"Project", c:"var(--proj)",  sw:"#5b54c4"},
+  setup:   {label:"Setup",   c:"var(--setup)", sw:"#6b5b95"},
+  lab:     {label:"Lab",     c:"var(--lab)",   sw:"#1f7a8c"},
+  project: {label:"Project", c:"var(--proj)",  sw:"#5b54c4"},
 };
 
-// Built from the Fall 2026 course calendar in the syllabus.
-// All tasks in a week share that week's Tuesday due date (11:59pm).
-// Weeks 8+ shifted one week later to match Brightspace (midterm due Oct 27).
+// Due dates follow each lab's week label in the syllabus (e.g. Lab 6 = W7), not the
+// syllabus's printed dates, which run a week early for Labs 3-9. Week N's lab is due
+// 7:00am on the Tuesday ending that week (Week 1 = 9/1). Weeks 3 and 12 have no lab.
+// The final project is due Thu 12/10. Item ids are keyed by lab number, not week,
+// so saved checkmarks survive date changes.
+const DUE_TIME = "T07:00:00";
 const WEEKS = [
-  {wk:1,  topic:"Course Review", due:"2026-09-01", items:[
-    {id:"w1-quiz",     type:"quiz",       title:"Syllabus Quiz"},
-    {id:"w1-intro",    type:"discussion", title:"Introduction Post"},
-    {id:"w1-software", type:"setup",      title:"Software Access & Review (Appendices)"},
+  {wk:1,  topic:"Hello World! & environment setup", due:"2026-09-01", items:[
+    {id:"setup-vs", type:"setup", title:"Install Visual Studio 2026 (ASP.NET workload)"},
+    {id:"lab1",     type:"lab",   title:"Lab 1 — Hello World!"},
+    {id:"note-attend", type:"milestone", title:"Finish Lab 1 on time or risk being dropped as “Never Attend” — affects financial aid", due:"2026-09-01"},
   ]},
-  {wk:2,  topic:"Ch 1 — Specify the Question", due:"2026-09-08", items:[
-    {id:"w2-lab",  type:"lab",     title:"Chapter 1 Lab", pts:50},
+  {wk:2,  topic:"ASP.NET basics", due:"2026-09-08", items:[
+    {id:"lab2", type:"lab", title:"Lab 2"},
   ]},
-  {wk:3,  topic:"Ch 2 — Obtain the Data", due:"2026-09-15", items:[
-    {id:"w3-lab",  type:"lab",     title:"Chapter 2 Lab", pts:50},
-    {id:"w3-note", type:"milestone", title:"“Never Attends” reported this week — make sure Week 1 is done"},
+  {wk:3,  noLab:true},
+  {wk:4,  topic:"Validation", due:"2026-09-22", items:[
+    {id:"lab3", type:"lab", title:"Lab 3 — Validation"},
   ]},
-  {wk:4,  topic:"Ch 3 — Analyze: Basic Statistics & Tools", due:"2026-09-22", items:[
-    {id:"w4-lab",  type:"lab",     title:"Chapter 3 Lab", pts:50},
+  {wk:5,  topic:"Databases", due:"2026-09-29", items:[
+    {id:"lab4", type:"lab", title:"Lab 4 — Database"},
   ]},
-  {wk:5,  topic:"Ch 4 — Analyze: Exploratory Analytics", due:"2026-09-29", items:[
-    {id:"w5-lab",  type:"lab",     title:"Chapter 4 Lab", pts:50},
-    {id:"w5-note", type:"milestone", title:"Early Alerts reported this week"},
+  {wk:6,  topic:"Entity Framework", due:"2026-10-06", items:[
+    {id:"lab5", type:"lab", title:"Lab 5 — Entity Framework"},
   ]},
-  {wk:6,  topic:"Ch 5 — Analyze: Confirmatory Analytics", due:"2026-10-06", items:[
-    {id:"w6-lab",  type:"lab",     title:"Chapter 5 Lab", pts:50},
+  {wk:7,  topic:"SignalR", due:"2026-10-13", items:[
+    {id:"lab6", type:"lab", title:"Lab 6 — SignalR"},
   ]},
-  {wk:7,  topic:"Ch 6 — Report Results: Data Visualization", due:"2026-10-13", items:[
-    {id:"w7-lab",  type:"lab",     title:"Chapter 6 Lab", pts:50},
+  {wk:8,  topic:"ASP.NET Core", due:"2026-10-20", items:[
+    {id:"lab7", type:"lab", title:"Lab 7 — Core"},
   ]},
-  {wk:8,  topic:"Midterm Exam (covers Ch 1–6)", due:"2026-10-27", items:[
-    {id:"w8-exam", type:"exam", title:"Midterm Exam (Ch 1–6)", pts:100},
-    {id:"w8-note", type:"milestone", title:"Midterm grades reported this week"},
+  {wk:9,  topic:"ASP.NET Core", due:"2026-10-27", items:[
+    {id:"lab8", type:"lab", title:"Lab 8 — Core"},
   ]},
-  {wk:9,  topic:"Ch 7 — Marketing Analytics", due:"2026-11-03", items:[
-    {id:"w9-lab",  type:"lab",     title:"Chapter 7 Lab", pts:50},
+  {wk:10, topic:"ASP.NET Core", due:"2026-11-03", items:[
+    {id:"lab9", type:"lab", title:"Lab 9 — Core"},
   ]},
-  {wk:10, topic:"Ch 8 — Accounting Analytics", due:"2026-11-10", items:[
-    {id:"w10-lab",  type:"lab",     title:"Chapter 8 Lab", pts:50},
+  {wk:11, topic:"Route Parameters", due:"2026-11-10", items:[
+    {id:"lab10", type:"lab", title:"Lab 10 — Route Parameters"},
   ]},
-  {wk:11, topic:"Ch 9 — Financial Analytics", due:"2026-11-17", items:[
-    {id:"w11-lab",  type:"lab",     title:"Chapter 9 Lab", pts:50},
-    {id:"w11-note", type:"milestone", title:"Last day to withdraw — Mon, Nov 16"},
+  {wk:12, noLab:true, items:[
+    {id:"note-withdraw", type:"milestone", title:"Last day to withdraw — Mon, Nov 16", due:"2026-11-16"},
   ]},
-  {wk:12, topic:"Ch 10 — Operations Analytics", due:"2026-11-24", items:[
-    {id:"w12-lab",  type:"lab",     title:"Chapter 10 Lab", pts:50},
+  {wk:13, topic:"ASP.NET Core Database", due:"2026-11-24", items:[
+    {id:"lab11", type:"lab", title:"Lab 11 — ASP.NET Core Database"},
   ]},
-  {wk:13, topic:"Ch 11 — Advanced Business Analytics", due:"2026-12-01", items:[
-    {id:"w13-lab",  type:"lab",     title:"Chapter 11 Lab", pts:50},
+  {wk:14, topic:"Blazor", due:"2026-12-01", items:[
+    {id:"lab12", type:"lab", title:"Lab 12 — Blazor"},
   ]},
-  {wk:14, topic:"Using the SOAR to Put It All Together", due:"2026-12-08", items:[
-    {id:"w14-proj", type:"project", title:"Final Project", pts:50},
-  ]},
-  {wk:"15–16", topic:"Final Exam", due:"2026-12-15", items:[
-    {id:"w16-exam", type:"exam", title:"Final Exam", pts:100},
+  {wk:15, topic:"Final Project (Finals Week)", due:"2026-12-10", items:[
+    {id:"final-proj", type:"project", title:"Final Project"},
   ]},
 ];
 
-const ALL = WEEKS.flatMap(w => w.items).filter(i => i.type !== "milestone");
+// Attach each week's due date to its items so overdue flags work.
+WEEKS.forEach(w => (w.items || []).forEach(i => { if(!i.due && w.due) i.due = w.due; }));
+
+const ALL = WEEKS.flatMap(w => (w.items || [])).filter(i => i.type !== "milestone");
 const TOTAL_PTS = ALL.reduce((s,i)=>s+(i.pts||0),0);
-const STORE_KEY = "cis221-progress";
+const STORE_KEY = "wdd224-progress";
 let state = {};
 
 const fmtDue = iso => {
-  const d = new Date(iso + "T23:59:00");
+  const d = new Date(iso + DUE_TIME);
   return d.toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"});
 };
 const todayKey = () => {
@@ -277,19 +277,20 @@ function render(){
   document.getElementById("doneN").textContent = doneCount;
   document.getElementById("totN").textContent = total;
   document.getElementById("barFill").style.width = pct + "%";
-  document.getElementById("ptsN").textContent = donePts + " / " + TOTAL_PTS + " graded pts";
+  document.getElementById("ptsN").textContent = TOTAL_PTS ? (donePts + " / " + TOTAL_PTS + " graded pts") : "";
 
-  // Next up: first week with an incomplete task whose due date hasn't passed
+  // Next up: first week with an incomplete task whose deadline hasn't passed
   let nextWk = null;
   for(const w of WEEKS){
-    const due = new Date(w.due + "T23:59:59");
-    const incomplete = w.items.some(i => i.type !== "milestone" && !state[i.id]);
-    if(incomplete && due >= new Date(now.toDateString())){ nextWk = w; break; }
+    if(!w.due) continue;
+    const due = new Date(w.due + DUE_TIME);
+    const incomplete = (w.items || []).some(i => i.type !== "milestone" && !state[i.id]);
+    if(incomplete && due > now){ nextWk = w; break; }
   }
   const nb = document.getElementById("nextBox");
   if(nextWk){
-    const remaining = nextWk.items.filter(i => i.type !== "milestone" && !state[i.id]).length;
-    const days = Math.ceil((new Date(nextWk.due + "T23:59:59") - now)/86400000);
+    const remaining = (nextWk.items || []).filter(i => i.type !== "milestone" && !state[i.id]).length;
+    const days = Math.ceil((new Date(nextWk.due + DUE_TIME) - now)/86400000);
     const dayTxt = days<=0 ? "due today" : days===1 ? "due tomorrow" : "in " + days + " days";
     nb.innerHTML = '<span class="dot"></span><span class="txt">Next up: <b>' + remaining + ' task' + (remaining>1?'s':'') + '</b> for Week ' + nextWk.wk + ', ' + dayTxt + ' (' + fmtDue(nextWk.due) + ').</span>';
     nb.style.display = "flex";
@@ -309,16 +310,26 @@ function render(){
     return '<span class="chip"><span class="sw" style="background:' + t.sw + '"></span>' + t.label + '<span class="n">' + d + '/' + items.length + '</span></span>';
   }).join("");
 
+  // Current week = the week whose deadline is the next one after now
+  // (runs from the previous Tuesday 7:00am up to this week's Tuesday 7:00am).
+  const curWk = WEEKS.find(w => {
+    if(!w.due) return false;
+    const end = new Date(w.due + DUE_TIME);
+    const start = new Date(end); start.setDate(start.getDate()-7);
+    return now > start && now <= end;
+  });
+
   // Weeks
+  const defaultNote = '<div class="note-item"><span class="diamond">◇</span><span class="ntxt">No lab due this week — catch up or work ahead</span></div>';
   const weeksEl = document.getElementById("weeks");
   weeksEl.innerHTML = WEEKS.map(w => {
-    const start = new Date(w.due); start.setDate(start.getDate()-6);
-    const isCurrent = now >= new Date(start.toDateString()) && now <= new Date(w.due + "T23:59:59");
-    const counted = w.items.filter(i => i.type !== "milestone");
+    const hasDue = !!w.due;
+    const counted = (w.items || []).filter(i => i.type !== "milestone");
     const wdone = counted.filter(i => state[i.id]).length;
     const allDone = counted.length > 0 && wdone === counted.length;
+    const isCurrent = w === curWk;
 
-    const items = w.items.map(it => {
+    const items = (w.items || []).map(it => {
       if(it.type === "milestone"){
         return '<div class="note-item"><span class="diamond">◇</span>' +
           '<span class="ntxt">' + esc(it.title) + '</span>' +
@@ -326,7 +337,7 @@ function render(){
       }
       const t = TYPE[it.type];
       const isDone = !!state[it.id];
-      const overdue = !isDone && it.due < tk;
+      const overdue = !isDone && it.due && new Date(it.due + DUE_TIME) < now;
       return '<div class="item ' + (isDone?'done':'') + '" style="--c:' + t.c + '" data-id="' + esc(it.id) + '">' +
         '<div class="box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>' +
         '<div class="meta"><div class="ttl">' + esc(it.title) + '</div>' +
@@ -336,14 +347,16 @@ function render(){
         '</div></div></div>';
     }).join("");
 
-    const wkLabel = (typeof w.wk === "number") ? "Week " + w.wk : "Week " + w.wk;
-    return '<section class="week' + (isCurrent?' current':'') + '">' +
-      '<div class="week-head"><span class="wk-no">' + esc(wkLabel) + '</span>' +
-      '<span class="wk-topic">' + esc(w.topic) + '</span>' +
+    const body = (w.items && w.items.length) ? items : (w.noLab ? defaultNote : "");
+    const topic = w.noLab ? "No lab this week" : (w.topic || "");
+
+    return '<section class="week' + (isCurrent?' current':'') + (w.noLab?' nolab':'') + '">' +
+      '<div class="week-head"><span class="wk-no">' + esc("Week " + w.wk) + '</span>' +
+      '<span class="wk-topic">' + esc(topic) + '</span>' +
       (isCurrent ? '<span class="now-tag">This week</span>' : '') +
-      '<span class="wk-prog">' + (allDone ? '✓' : wdone + '/' + counted.length) + '</span>' +
-      '<span class="wk-due mono">due ' + esc(fmtDue(w.due)) + '</span></div>' +
-      items + '</section>';
+      (counted.length ? '<span class="wk-prog">' + (allDone ? '✓' : wdone + '/' + counted.length) + '</span>' : '') +
+      (hasDue ? '<span class="wk-due mono">due ' + esc(fmtDue(w.due)) + '</span>' : '') +
+      '</div>' + body + '</section>';
   }).join("");
 
   weeksEl.querySelectorAll(".item[data-id]").forEach(el => {
