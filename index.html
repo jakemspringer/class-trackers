@@ -1,6 +1,22 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>Moved</title>
-<meta http-equiv="refresh" content="0; url=https://trackers.jakemspringer.com/">
 <link rel="canonical" href="https://trackers.jakemspringer.com/">
-<p>The trackers moved to <a href="https://trackers.jakemspringer.com/">trackers.jakemspringer.com</a>.</p>
+<p>The trackers moved to <a id="go" href="https://trackers.jakemspringer.com/">trackers.jakemspringer.com</a>.</p>
+<script>
+// One-time handoff: carry progress saved under the old github.io address to the new site.
+// It travels in the URL fragment, which is never sent to any server.
+(function () {
+  var out = {};
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (/-progress$/.test(k)) out[k] = localStorage.getItem(k);
+    }
+  } catch (e) {}
+  var url = "https://trackers.jakemspringer.com/";
+  if (Object.keys(out).length) url += "#import=" + encodeURIComponent(btoa(JSON.stringify(out)));
+  document.getElementById("go").href = url;
+  location.replace(url);
+})();
+</script>

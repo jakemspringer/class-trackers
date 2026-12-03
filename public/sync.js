@@ -54,6 +54,31 @@
     schedule(k);
   };
 
+  // Progress handed over from the old GitHub Pages address (see the repo's root index.html).
+  // Merged as a union: anything checked on either side stays checked.
+  function applyImport(meta) {
+    var m = location.hash.match(/^#import=(.+)$/);
+    if (!m) return false;
+    history.replaceState(null, "", location.pathname + location.search);
+    var data;
+    try { data = JSON.parse(atob(decodeURIComponent(m[1]))); } catch (e) { return false; }
+    var changed = false;
+    Object.keys(data).forEach(function (k) {
+      if (!isTracked(k)) return;
+      var a = {}, b = {};
+      try { a = JSON.parse(ls.getItem(k)) || {}; } catch (e) {}
+      try { b = JSON.parse(data[k]) || {}; } catch (e) { return; }
+      var added = false;
+      Object.keys(b).forEach(function (id) { if (b[id] && !a[id]) { a[id] = b[id]; added = true; } });
+      if (added) {
+        changed = true;
+        rawSet(k, JSON.stringify(a));
+        meta[k] = { updated: Date.now(), dirty: true };
+      }
+    });
+    return changed;
+  }
+
   function initialSync() {
     return fetch("/api/state", { credentials: "same-origin", cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("load failed " + r.status); return r.json(); })
@@ -74,6 +99,7 @@
             meta[k] = { updated: (meta[k] && meta[k].updated) || Date.now(), dirty: true };
           }
         }
+        if (applyImport(meta)) changed = true;
         writeMeta(meta);
         ready = true;
         pushAllDirty();
